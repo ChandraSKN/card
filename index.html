@@ -8,7 +8,12 @@
 <meta name="theme-color" content="#DD0E40">
 <script>
 // Start loading settings immediately, in parallel with everything else; hide the profile until they arrive (max 1.5 s).
-window.SETTINGS = fetch('settings.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.json());
+// Read straight from the repo via the GitHub API so a dashboard switch shows instantly (no Pages rebuild wait);
+// fall back to the published copy if the API is unreachable or rate-limited (60 requests/hour per visitor).
+const fresh = () => fetch('https://api.github.com/repos/ChandraSKN/card/contents/settings.json?t=' + Date.now())
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(j => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, '')), c => c.charCodeAt(0)))));
+window.SETTINGS = fresh().catch(() => fetch('settings.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.json()));
 document.documentElement.classList.add('wait');
 setTimeout(() => document.documentElement.classList.remove('wait'), 1500);
 </script>
@@ -20,6 +25,9 @@ setTimeout(() => document.documentElement.classList.remove('wait'), 1500);
 @font-face{font-family:"Tomorrow";src:url(fonts/tomorrow-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"Tomorrow";src:url(fonts/tomorrow-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
 .wait .card>*>*,.wait .card>.save,.wait .card>.hint,.wait .card>.list,.wait .card>.foot{visibility:hidden}
+/* Colour per mode: work keeps Trinnovate crimson; the variable names stay "crimson" so every rule follows the mode. */
+html[data-mode=personal]{--crimson:#0F766E;--crimson-dark:#115E59;--blush:#CCFBF1;--blush-soft:#F0FDFA}
+html[data-mode=projects]{--crimson:#4F46E5;--crimson-dark:#3730A3;--blush:#E0E7FF;--blush-soft:#EEF2FF}
 :root{
   --crimson:#DD0E40; --crimson-dark:#9E0A2E; --blush:#FCD5DF; --blush-soft:#FFF1F4;
   --ink:#1C1C1E; --body:#4A4A50; --muted:#6B6B72; --line:#E2E2E5; --paper:#FFFFFF; --frame:#F4F4F6;
@@ -97,6 +105,8 @@ a:focus-visible{outline:2px solid var(--crimson);outline-offset:2px}
 // The active profile (work / personal / projects) is chosen on admin.html; the HTML above is the fallback if this fetch fails.
 window.SETTINGS.then(s => {
   const p = s.profiles[s.mode];
+  document.documentElement.dataset.mode = s.mode;
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--crimson').trim();
   if (p.redirect) { location.replace(p.redirect); return new Promise(() => {}); } // stay hidden while leaving
   const $ = id => document.getElementById(id);
   // Keep the styled wordmark (crimson O) when the header is the company name.
