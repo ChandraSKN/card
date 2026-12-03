@@ -6,10 +6,20 @@
 <title>Chandra Nadendla · Trinnovate</title>
 <meta name="description" content="Chandra Nadendla, Product Manager at Trinnovate Synergy Technologies Pvt. Ltd.">
 <meta name="theme-color" content="#DD0E40">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alice&family=Tomorrow:wght@400;500;600&display=swap">
+<script>
+// Start loading settings immediately, in parallel with everything else; hide the profile until they arrive (max 1.5 s).
+window.SETTINGS = fetch('settings.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.json());
+document.documentElement.classList.add('wait');
+setTimeout(() => document.documentElement.classList.remove('wait'), 1500);
+</script>
+<link rel="preload" href="fonts/alice-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/tomorrow-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Alice";src:url(fonts/alice-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Tomorrow";src:url(fonts/tomorrow-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Tomorrow";src:url(fonts/tomorrow-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Tomorrow";src:url(fonts/tomorrow-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+.wait .card>*>*,.wait .card>.save,.wait .card>.hint,.wait .card>.list,.wait .card>.foot{visibility:hidden}
 :root{
   --crimson:#DD0E40; --crimson-dark:#9E0A2E; --blush:#FCD5DF; --blush-soft:#FFF1F4;
   --ink:#1C1C1E; --body:#4A4A50; --muted:#6B6B72; --line:#E2E2E5; --paper:#FFFFFF; --frame:#F4F4F6;
@@ -85,9 +95,9 @@ a:focus-visible{outline:2px solid var(--crimson);outline-offset:2px}
 </main>
 <script>
 // The active profile (work / personal / projects) is chosen on admin.html; the HTML above is the fallback if this fetch fails.
-fetch('settings.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.json()).then(s => {
+window.SETTINGS.then(s => {
   const p = s.profiles[s.mode];
-  if (p.redirect) return location.replace(p.redirect);
+  if (p.redirect) { location.replace(p.redirect); return new Promise(() => {}); } // stay hidden while leaving
   const $ = id => document.getElementById(id);
   // Keep the styled wordmark (crimson O) when the header is the company name.
   $('wm').innerHTML = p.header.toLowerCase() === 'trinnovate' ? 'Trinn<i>o</i>vate' : '';
@@ -106,7 +116,7 @@ fetch('settings.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.json()).
     li.querySelector('.val').textContent = l.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
     tpl.parentNode.appendChild(li);
   }
-}).catch(() => {});
+}).catch(() => {}).finally(() => document.documentElement.classList.remove('wait'));
 </script>
 </body>
 </html>
