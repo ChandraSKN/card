@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Card Settings</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alice&family=Tomorrow:wght@400;600&display=swap">
+<style>
+:root{--crimson:#DD0E40;--crimson-dark:#9E0A2E;--ink:#1C1C1E;--muted:#6B6B72;--line:#E2E2E5;--frame:#F4F4F6;--paper:#fff;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--frame);color:var(--ink);font:16px/1.5 "Tomorrow",Arial,sans-serif;padding:20px 16px}
+main{max-width:460px;margin:auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px}
+h1{font:400 28px "Alice",Georgia,serif;margin:0 0 4px}
+h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--crimson);margin:24px 0 8px}
+label{display:block;font-size:13px;color:var(--muted);margin-top:12px}
+input[type=text],input[type=password],input[type=url],input[type=email]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:4px}
+.check{display:flex;gap:8px;align-items:center;color:var(--ink)}
+button{width:100%;min-height:52px;margin-top:22px;border:0;border-radius:12px;background:var(--crimson);color:#fff;font:600 15px "Tomorrow",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+button:active{background:var(--crimson-dark)}
+#msg{margin-top:12px;font-size:14px;min-height:1.5em}
+small{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Card settings</h1>
+  <small>Changes show on the next tap, about 1–10 minutes after saving.</small>
+
+  <form id="f">
+    <h2>Profile</h2>
+    <label>Name<input type="text" name="name" required></label>
+    <label>Position<input type="text" name="role" required></label>
+    <label>Company<input type="text" name="company" required></label>
+    <label>Phone (international, e.g. +917382959704)<input type="text" name="phone" required pattern="\+\d{8,15}"></label>
+    <label>Phone as shown<input type="text" name="phoneDisplay" required></label>
+    <label>Email<input type="email" name="email" required></label>
+    <label class="check"><input type="checkbox" name="showWhatsapp"> Show WhatsApp button</label>
+
+    <h2>Extra link (optional)</h2>
+    <label>Label<input type="text" name="extraLabel" placeholder="Portfolio, LinkedIn, Trinnovate demo"></label>
+    <label>URL<input type="url" name="extraUrl" placeholder="https://"></label>
+
+    <h2>Redirect (event mode)</h2>
+    <label>Send every tap straight to this URL instead of the profile<input type="url" name="redirect" placeholder="Leave empty for the normal profile"></label>
+
+    <h2>GitHub (saved only on this device)</h2>
+    <label>Repository<input type="text" id="repo" placeholder="username/username.github.io" required></label>
+    <label>Folder in the repo (empty if the site files are at the top)<input type="text" id="dir" placeholder=""></label>
+    <label>Access token<input type="password" id="token" required autocomplete="off"></label>
+
+    <button>Save</button>
+    <div id="msg" role="status"></div>
+  </form>
+</main>
+<script>
+const f = document.getElementById('f'), msg = document.getElementById('msg');
+const local = ['repo', 'dir', 'token'];
+const store = (k, v) => { try { v === undefined ? (v = localStorage.getItem(k)) : localStorage.setItem(k, v); } catch (e) {} return v; };
+local.forEach(k => document.getElementById(k).value = store(k) || '');
+
+fetch('settings.json', {cache: 'no-store'}).then(r => r.json()).then(s => {
+  for (const [k, v] of Object.entries(s)) if (f[k]) f[k].type === 'checkbox' ? f[k].checked = v : f[k].value = v;
+});
+
+// vCard 3.0, CRLF line endings, values escaped.
+const esc = v => v.replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1');
+function vcard(s) {
+  const [first, ...rest] = s.name.trim().split(/\s+/);
+  return ['BEGIN:VCARD', 'VERSION:3.0',
+    `N:${esc(rest.join(' '))};${esc(first)};;;`, `FN:${esc(s.name)}`,
+    `ORG:${esc(s.company)}`, `TITLE:${esc(s.role)}`,
+    `TEL;TYPE=CELL,VOICE:${s.phone}`, `EMAIL;TYPE=INTERNET,WORK:${s.email}`,
+    ...(s.extraUrl ? [`URL:${s.extraUrl}`] : []), 'END:VCARD', ''].join('\r\n');
+}
+
+const b64 = t => btoa(String.fromCharCode(...new TextEncoder().encode(t)));
+async function put(path, text) {
+  const [repo, dir, token] = local.map(k => document.getElementById(k).value.trim());
+  const url = `https://api.github.com/repos/${repo}/contents/${dir ? dir.replace(/\/$/, '') + '/' : ''}${path}`;
+  const h = {Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json'};
+  const cur = await fetch(url, {headers: h, cache: 'no-store'});
+  const sha = cur.ok ? (await cur.json()).sha : undefined;
+  const r = await fetch(url, {method: 'PUT', headers: h, body: JSON.stringify({message: `Update ${path} from admin page`, content: b64(text), sha})});
+  if (!r.ok) throw new Error(`${path}: ${r.status} ${(await r.json()).message}`);
+}
+
+f.onsubmit = async e => {
+  e.preventDefault();
+  local.forEach(k => store(k, document.getElementById(k).value.trim()));
+  const s = {};
+  for (const el of f.elements) if (el.name) s[el.name] = el.type === 'checkbox' ? el.checked : el.value.trim();
+  msg.textContent = 'Saving…';
+  try {
+    await put('settings.json', JSON.stringify(s, null, 2) + '\n');
+    await put('chandra-nadendla.vcf', vcard(s));
+    msg.textContent = 'Saved. Live on the next tap in a few minutes.';
+  } catch (err) { msg.textContent = 'Not saved: ' + err.message; }
+};
+</script>
+</body>
+</html>
