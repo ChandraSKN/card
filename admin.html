@@ -71,7 +71,7 @@ function vcard(s) {
     `N:${esc(rest.join(' '))};${esc(first)};;;`, `FN:${esc(s.name)}`,
     `ORG:${esc(s.company)}`, `TITLE:${esc(s.role)}`,
     `TEL;TYPE=CELL,VOICE:${s.phone}`, `EMAIL;TYPE=INTERNET,WORK:${s.email}`,
-    ...(s.extraUrl ? [`URL:${s.extraUrl}`] : []), 'END:VCARD', ''].join('\r\n');
+    `URL:${location.href.replace(/admin\.html.*$/, '')}`, 'END:VCARD', ''].join('\r\n');
 }
 
 const b64 = t => btoa(String.fromCharCode(...new TextEncoder().encode(t)));
