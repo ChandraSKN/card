@@ -1,12 +1,43 @@
 {
+  "mode": "work",
   "name": "Chandra Nadendla",
-  "role": "Product Manager",
-  "company": "Trinnovate Synergy Technologies Pvt. Ltd.",
   "phone": "+917382959704",
   "phoneDisplay": "+91 73829 59704",
-  "email": "chandra.nadendla@trinnovate.in",
-  "showWhatsapp": true,
-  "extraLabel": "",
-  "extraUrl": "",
-  "redirect": ""
+  "profiles": {
+    "work": {
+      "header": "Trinnovate",
+      "tagline": "Synergy Technologies Pvt. Ltd.",
+      "role": "Product Manager",
+      "company": "Trinnovate Synergy Technologies Pvt. Ltd.",
+      "email": "chandra.nadendla@trinnovate.in",
+      "showWhatsapp": true,
+      "links": [],
+      "redirect": ""
+    },
+    "personal": {
+      "header": "Chandra Nadendla",
+      "tagline": "Personal",
+      "role": "",
+      "company": "",
+      "email": "",
+      "showWhatsapp": true,
+      "links": [
+        { "label": "Website", "url": "https://chandranadendla.com" }
+      ],
+      "redirect": ""
+    },
+    "projects": {
+      "header": "Projects",
+      "tagline": "Things I build",
+      "role": "Product Manager",
+      "company": "",
+      "email": "chandra.nadendla@trinnovate.in",
+      "showWhatsapp": false,
+      "links": [
+        { "label": "Portfolio", "url": "https://chandranadendla.com" },
+        { "label": "GitHub", "url": "https://github.com/ChandraSKN" }
+      ],
+      "redirect": ""
+    }
+  }
 }

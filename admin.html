@@ -4,99 +4,214 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Card Settings</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alice&family=Tomorrow:wght@400;600&display=swap">
+<meta name="theme-color" content="#DD0E40">
+<title>Card Dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alice&family=Tomorrow:wght@400;500;600&display=swap">
 <style>
-:root{--crimson:#DD0E40;--crimson-dark:#9E0A2E;--ink:#1C1C1E;--muted:#6B6B72;--line:#E2E2E5;--frame:#F4F4F6;--paper:#fff;color-scheme:light}
+:root{--crimson:#DD0E40;--crimson-dark:#9E0A2E;--blush:#FCD5DF;--blush-soft:#FFF1F4;--ink:#1C1C1E;--body:#4A4A50;--muted:#6B6B72;--line:#E2E2E5;--frame:#F4F4F6;--paper:#fff;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:var(--frame);color:var(--ink);font:16px/1.5 "Tomorrow",Arial,sans-serif;padding:20px 16px}
-main{max-width:460px;margin:auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px}
-h1{font:400 28px "Alice",Georgia,serif;margin:0 0 4px}
-h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--crimson);margin:24px 0 8px}
+body{margin:0;background:var(--frame);color:var(--ink);font:16px/1.5 "Tomorrow",Arial,sans-serif;padding:0 0 32px}
+.top{position:relative;overflow:hidden;background:var(--crimson);color:#fff;padding:22px 16px 26px}
+.top::after{content:"";position:absolute;right:-30px;top:-20px;bottom:-20px;width:46%;background:var(--crimson-dark);clip-path:polygon(38% 0,100% 0,100% 100%,0 100%)}
+.top>*{position:relative;z-index:1;max-width:520px;margin-left:auto;margin-right:auto}
+.top h1{font:400 28px "Alice",Georgia,serif;margin:0}
+.top p{margin:4px auto 0;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#FFE3EA}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px}
+.tiles{display:grid;gap:12px;margin-top:-12px}
+.tile{position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:18px 16px;min-height:92px;
+  background:var(--paper);border:2px solid var(--line);border-radius:16px;font:inherit;color:inherit;cursor:pointer}
+.tile:active{transform:scale(.99)}
+.tile[aria-pressed=true]{border-color:var(--crimson);background:var(--blush-soft)}
+.tile .ico{flex:none;width:52px;height:52px;border-radius:14px;background:var(--blush-soft);display:flex;align-items:center;justify-content:center}
+.tile[aria-pressed=true] .ico{background:var(--crimson)}
+.tile .ico svg{width:26px;height:26px;fill:none;stroke:var(--crimson);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile[aria-pressed=true] .ico svg{stroke:#fff}
+.tile>span:nth-child(2){padding-right:56px}
+.tile b{display:block;font:400 22px "Alice",Georgia,serif}
+.tile small{display:block;color:var(--muted);font-size:13px}
+.badge{position:absolute;top:10px;right:12px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--crimson)}
+.tile[aria-pressed=false] .badge{display:none}
+.edit{position:absolute;bottom:10px;right:10px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font:500 13px "Tomorrow",Arial,sans-serif;color:var(--body)}
+#msg{margin:14px 0 0;min-height:1.5em;font-size:14px;color:var(--body);text-align:center}
+.panel{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel h2{font:400 22px "Alice",Georgia,serif;margin:0}
+summary{cursor:pointer;font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--crimson)}
 label{display:block;font-size:13px;color:var(--muted);margin-top:12px}
-input[type=text],input[type=password],input[type=url],input[type=email]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:4px}
+input[type=text],input[type=password],input[type=url],input[type=email],textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:4px;color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
 .check{display:flex;gap:8px;align-items:center;color:var(--ink)}
-button{width:100%;min-height:52px;margin-top:22px;border:0;border-radius:12px;background:var(--crimson);color:#fff;font:600 15px "Tomorrow",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
-button:active{background:var(--crimson-dark)}
-#msg{margin-top:12px;font-size:14px;min-height:1.5em}
-small{color:var(--muted)}
+.btn{width:100%;min-height:50px;margin-top:18px;border:0;border-radius:12px;background:var(--crimson);color:#fff;font:600 15px "Tomorrow",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.btn:active{background:var(--crimson-dark)}
+.btn.ghost{background:transparent;color:var(--body);border:1px solid var(--line);margin-top:10px}
+a{color:var(--crimson)}
+:focus-visible{outline:2px solid var(--crimson);outline-offset:2px}
 </style>
 </head>
 <body>
-<main>
-  <h1>Card settings</h1>
-  <small>Changes show on the next tap, about 1–10 minutes after saving.</small>
+<header class="top">
+  <h1>Card dashboard</h1>
+  <p id="status">Loading…</p>
+</header>
 
-  <form id="f">
-    <h2>Profile</h2>
-    <label>Name<input type="text" name="name" required></label>
-    <label>Position<input type="text" name="role" required></label>
-    <label>Company<input type="text" name="company" required></label>
-    <label>Phone (international, e.g. +917382959704)<input type="text" name="phone" required pattern="\+\d{8,15}"></label>
-    <label>Phone as shown<input type="text" name="phoneDisplay" required></label>
-    <label>Email<input type="email" name="email" required></label>
+<main class="wrap">
+  <div class="tiles" id="tiles"></div>
+  <p id="msg" role="status"></p>
+
+  <form class="panel" id="editor" hidden>
+    <h2 id="edTitle">Edit</h2>
+    <label>Header on the page<input type="text" name="header"></label>
+    <label>Line under the header<input type="text" name="tagline"></label>
+    <label>Position<input type="text" name="role"></label>
+    <label>Company<input type="text" name="company"></label>
+    <label>Email (leave empty to hide)<input type="email" name="email"></label>
     <label class="check"><input type="checkbox" name="showWhatsapp"> Show WhatsApp button</label>
-
-    <h2>Extra link (optional)</h2>
-    <label>Label<input type="text" name="extraLabel" placeholder="Portfolio, LinkedIn, Trinnovate demo"></label>
-    <label>URL<input type="url" name="extraUrl" placeholder="https://"></label>
-
-    <h2>Redirect (event mode)</h2>
-    <label>Send every tap straight to this URL instead of the profile<input type="url" name="redirect" placeholder="Leave empty for the normal profile"></label>
-
-    <h2>GitHub (saved only on this device)</h2>
-    <label>Repository<input type="text" id="repo" placeholder="username/username.github.io" required></label>
-    <label>Folder in the repo (empty if the site files are at the top)<input type="text" id="dir" placeholder=""></label>
-    <label>Access token<input type="password" id="token" required autocomplete="off"></label>
-
-    <button>Save</button>
-    <div id="msg" role="status"></div>
+    <label>Links, one per line as <em>Label | https://…</em><textarea name="links" placeholder="Portfolio | https://chandranadendla.com"></textarea></label>
+    <label>Redirect: send taps straight to this URL instead (optional)<input type="url" name="redirect" placeholder="https://"></label>
+    <button class="btn">Save this box</button>
+    <button class="btn ghost" type="button" id="close">Close</button>
   </form>
+
+  <details class="panel">
+    <summary>Shared details</summary>
+    <form id="shared">
+      <label>Name<input type="text" name="name" required></label>
+      <label>Phone (international, e.g. +917382959704)<input type="text" name="phone" required pattern="\+\d{8,15}"></label>
+      <label>Phone as shown<input type="text" name="phoneDisplay" required></label>
+      <button class="btn">Save shared details</button>
+    </form>
+  </details>
+
+  <details class="panel" id="setup">
+    <summary>GitHub connection</summary>
+    <form id="gh">
+      <label>Repository<input type="text" id="repo" placeholder="ChandraSKN/card" required></label>
+      <label>Folder in the repo (empty if the site files are at the top)<input type="text" id="dir"></label>
+      <label>Access token (kept only in this browser)<input type="password" id="token" required autocomplete="off"></label>
+      <button class="btn">Connect</button>
+    </form>
+  </details>
+
+  <p id="msg2" style="text-align:center;font-size:13px;color:var(--muted)"><a href="./" target="_blank" rel="noopener">Open my card page</a></p>
 </main>
+
 <script>
-const f = document.getElementById('f'), msg = document.getElementById('msg');
-const local = ['repo', 'dir', 'token'];
+const MODES = {
+  work:     {title: 'Work',     icon: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>'},
+  personal: {title: 'Personal', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'},
+  projects: {title: 'Projects', icon: '<path d="M12 3l9 5-9 5-9-5 9-5"/><path d="M3 13l9 5 9-5"/>'},
+};
+const $ = id => document.getElementById(id);
+const msg = t => $('msg').textContent = t;
 const store = (k, v) => { try { v === undefined ? (v = localStorage.getItem(k)) : localStorage.setItem(k, v); } catch (e) {} return v; };
-local.forEach(k => document.getElementById(k).value = store(k) || '');
+const gh = ['repo', 'dir', 'token'];
+gh.forEach(k => $(k).value = store(k) || '');
+let S, busy = false, editing = null;
 
-fetch('settings.json', {cache: 'no-store'}).then(r => r.json()).then(s => {
-  for (const [k, v] of Object.entries(s)) if (f[k]) f[k].type === 'checkbox' ? f[k].checked = v : f[k].value = v;
-});
+// ---- GitHub contents API ----
+const cfg = () => gh.map(k => $(k).value.trim());
+const apiUrl = path => { const [repo, dir] = cfg(); return `https://api.github.com/repos/${repo}/contents/${dir ? dir.replace(/\/$/, '') + '/' : ''}${path}`; };
+const headers = () => ({Authorization: `Bearer ${cfg()[2]}`, Accept: 'application/vnd.github+json'});
+const b64 = t => btoa(String.fromCharCode(...new TextEncoder().encode(t)));
+const unb64 = t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\n/g, '')), c => c.charCodeAt(0)));
+async function put(path, text) {
+  const cur = await fetch(apiUrl(path), {headers: headers(), cache: 'no-store'});
+  const sha = cur.ok ? (await cur.json()).sha : undefined;
+  const r = await fetch(apiUrl(path), {method: 'PUT', headers: headers(), body: JSON.stringify({message: `Update ${path} from dashboard`, content: b64(text), sha})});
+  if (!r.ok) throw new Error(`${r.status} ${(await r.json()).message}`);
+}
 
-// vCard 3.0, CRLF line endings, values escaped.
+// Read from the repo when connected (always current); the public copy can lag a few minutes.
+async function load() {
+  if (cfg()[2]) {
+    const r = await fetch(apiUrl('settings.json'), {headers: headers(), cache: 'no-store'});
+    if (r.ok) return JSON.parse(unb64((await r.json()).content));
+    msg('GitHub connection failed (' + r.status + '). Check the token below.');
+  }
+  return (await fetch('settings.json?t=' + Date.now(), {cache: 'no-store'})).json();
+}
+
+// vCard 3.0 for the active profile, CRLF line endings, values escaped.
 const esc = v => v.replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1');
 function vcard(s) {
-  const [first, ...rest] = s.name.trim().split(/\s+/);
-  return ['BEGIN:VCARD', 'VERSION:3.0',
-    `N:${esc(rest.join(' '))};${esc(first)};;;`, `FN:${esc(s.name)}`,
-    `ORG:${esc(s.company)}`, `TITLE:${esc(s.role)}`,
-    `TEL;TYPE=CELL,VOICE:${s.phone}`, `EMAIL;TYPE=INTERNET,WORK:${s.email}`,
+  const p = s.profiles[s.mode], [first, ...rest] = s.name.trim().split(/\s+/);
+  return ['BEGIN:VCARD', 'VERSION:3.0', `N:${esc(rest.join(' '))};${esc(first)};;;`, `FN:${esc(s.name)}`,
+    ...(p.company ? [`ORG:${esc(p.company)}`] : []), ...(p.role ? [`TITLE:${esc(p.role)}`] : []),
+    `TEL;TYPE=CELL,VOICE:${s.phone}`, ...(p.email ? [`EMAIL;TYPE=INTERNET:${p.email}`] : []),
     `URL:${location.href.replace(/admin\.html.*$/, '')}`, 'END:VCARD', ''].join('\r\n');
 }
 
-const b64 = t => btoa(String.fromCharCode(...new TextEncoder().encode(t)));
-async function put(path, text) {
-  const [repo, dir, token] = local.map(k => document.getElementById(k).value.trim());
-  const url = `https://api.github.com/repos/${repo}/contents/${dir ? dir.replace(/\/$/, '') + '/' : ''}${path}`;
-  const h = {Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json'};
-  const cur = await fetch(url, {headers: h, cache: 'no-store'});
-  const sha = cur.ok ? (await cur.json()).sha : undefined;
-  const r = await fetch(url, {method: 'PUT', headers: h, body: JSON.stringify({message: `Update ${path} from admin page`, content: b64(text), sha})});
-  if (!r.ok) throw new Error(`${path}: ${r.status} ${(await r.json()).message}`);
+async function save(next, done) {
+  if (!cfg()[2]) { $('setup').open = true; return msg('Connect GitHub first (bottom of the page).'); }
+  if (busy) return;
+  busy = true; msg('Saving…');
+  try {
+    await put('settings.json', JSON.stringify(next, null, 2) + '\n');
+    await put('chandra-nadendla.vcf', vcard(next));
+    S = next; render(); msg(done + ' Your card shows it in about a minute.');
+  } catch (e) { msg('Not saved: ' + e.message); }
+  busy = false;
 }
 
-f.onsubmit = async e => {
+// ---- UI ----
+function render() {
+  $('status').textContent = 'Card shows: ' + MODES[S.mode].title;
+  $('tiles').innerHTML = '';
+  for (const [k, m] of Object.entries(MODES)) {
+    const p = S.profiles[k], b = document.createElement('button');
+    b.className = 'tile'; b.type = 'button'; b.setAttribute('aria-pressed', k === S.mode);
+    b.innerHTML = `<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${m.icon}</svg></span>
+      <span><b>${m.title}</b><small></small></span><span class="badge">Active</span><span class="edit" role="button" tabindex="0">Edit</span>`;
+    b.querySelector('small').textContent = p.redirect ? 'Opens ' + p.redirect : [p.role, p.company].filter(Boolean).join(' · ') || p.header;
+    b.onclick = e => {
+      if (e.target.classList.contains('edit')) return openEditor(k);
+      if (k !== S.mode) save({...S, mode: k}, `Switched to ${m.title}.`);
+    };
+    $('tiles').appendChild(b);
+  }
+}
+
+function openEditor(k) {
+  editing = k; const p = S.profiles[k], f = $('editor');
+  $('edTitle').textContent = 'Edit ' + MODES[k].title;
+  for (const el of f.elements) if (el.name) {
+    if (el.type === 'checkbox') el.checked = p[el.name];
+    else el.value = el.name === 'links' ? p.links.map(l => `${l.label} | ${l.url}`).join('\n') : p[el.name];
+  }
+  f.hidden = false; f.scrollIntoView({behavior: 'smooth'});
+}
+$('close').onclick = () => $('editor').hidden = true;
+
+$('editor').onsubmit = e => {
   e.preventDefault();
-  local.forEach(k => store(k, document.getElementById(k).value.trim()));
-  const s = {};
-  for (const el of f.elements) if (el.name) s[el.name] = el.type === 'checkbox' ? el.checked : el.value.trim();
-  msg.textContent = 'Saving…';
-  try {
-    await put('settings.json', JSON.stringify(s, null, 2) + '\n');
-    await put('chandra-nadendla.vcf', vcard(s));
-    msg.textContent = 'Saved. Live on the next tap in a few minutes.';
-  } catch (err) { msg.textContent = 'Not saved: ' + err.message; }
+  const p = {};
+  for (const el of e.target.elements) if (el.name) p[el.name] = el.type === 'checkbox' ? el.checked : el.value.trim();
+  p.links = p.links.split('\n').map(l => l.split('|').map(x => x.trim())).filter(([, u]) => /^https?:\/\//.test(u || '')).map(([label, url]) => ({label, url}));
+  save({...S, profiles: {...S.profiles, [editing]: p}}, `${MODES[editing].title} saved.`);
 };
+
+$('shared').onsubmit = e => {
+  e.preventDefault();
+  const f = e.target;
+  const v = k => f.elements[k].value.trim();
+  save({...S, name: v('name'), phone: v('phone'), phoneDisplay: v('phoneDisplay')}, 'Shared details saved.');
+};
+
+$('gh').onsubmit = async e => {
+  e.preventDefault();
+  gh.forEach(k => store(k, $(k).value.trim()));
+  await start(); if ($('status').textContent.startsWith('Card')) msg('Connected.');
+};
+
+async function start() {
+  try {
+    S = await load();
+    if (!S.profiles) throw new Error('settings.json is in the old format');
+    const f = $('shared'); for (const k of ['name', 'phone', 'phoneDisplay']) f.elements[k].value = S[k];
+    $('setup').open = !cfg()[2];
+    render();
+  } catch (e) { $('status').textContent = 'Could not load settings'; msg(e.message); }
+}
+start();
 </script>
 </body>
 </html>
