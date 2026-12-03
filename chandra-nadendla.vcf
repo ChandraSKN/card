@@ -2,6 +2,8 @@ BEGIN:VCARD
 VERSION:3.0
 N:Nadendla;Chandra;;;
 FN:Chandra Nadendla
+TITLE:Product Manager
 TEL;TYPE=CELL,VOICE:+917382959704
+EMAIL;TYPE=INTERNET:chandra.nadendla@trinnovate.in
 URL:https://chandraskn.github.io/card/
 END:VCARD
