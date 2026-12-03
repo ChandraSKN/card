@@ -50,12 +50,13 @@ a{color:var(--crimson)}
 <body>
 <header class="top">
   <h1>Card dashboard</h1>
-  <p id="status">Loading…</p>
+  <p id="status">Locked</p>
 </header>
 
 <main class="wrap">
-  <div class="tiles" id="tiles"></div>
   <p id="msg" role="status"></p>
+  <div id="app" hidden>
+  <div class="tiles" id="tiles"></div>
 
   <form class="panel" id="editor" hidden>
     <h2 id="edTitle">Edit</h2>
@@ -80,9 +81,10 @@ a{color:var(--crimson)}
       <button class="btn">Save shared details</button>
     </form>
   </details>
+  </div>
 
-  <details class="panel" id="setup">
-    <summary>GitHub connection</summary>
+  <details class="panel" id="setup" open>
+    <summary>Connect</summary>
     <form id="gh">
       <label>Repository<input type="text" id="repo" placeholder="ChandraSKN/card" required></label>
       <label>Folder in the repo (empty if the site files are at the top)<input type="text" id="dir"></label>
@@ -121,13 +123,12 @@ async function put(path, text) {
 }
 
 // Read from the repo when connected (always current); the public copy can lag a few minutes.
+// The dashboard stays locked until a token that can read the repo is entered.
 async function load() {
-  if (cfg()[2]) {
-    const r = await fetch(apiUrl('settings.json'), {headers: headers(), cache: 'no-store'});
-    if (r.ok) return JSON.parse(unb64((await r.json()).content));
-    msg('GitHub connection failed (' + r.status + '). Check the token below.');
-  }
-  return (await fetch('settings.json?t=' + Date.now(), {cache: 'no-store'})).json();
+  if (!cfg()[2]) throw new Error('Enter your repository and token to unlock.');
+  const r = await fetch(apiUrl('settings.json'), {headers: headers(), cache: 'no-store'});
+  if (!r.ok) throw new Error('Could not connect (' + r.status + '). Check the repository and token.');
+  return JSON.parse(unb64((await r.json()).content));
 }
 
 // vCard 3.0 for the active profile, CRLF line endings, values escaped.
@@ -137,7 +138,7 @@ function vcard(s) {
   return ['BEGIN:VCARD', 'VERSION:3.0', `N:${esc(rest.join(' '))};${esc(first)};;;`, `FN:${esc(s.name)}`,
     ...(p.company ? [`ORG:${esc(p.company)}`] : []), ...(p.role ? [`TITLE:${esc(p.role)}`] : []),
     `TEL;TYPE=CELL,VOICE:${s.phone}`, ...(p.email ? [`EMAIL;TYPE=INTERNET:${p.email}`] : []),
-    `URL:${location.href.replace(/admin\.html.*$/, '')}`, 'END:VCARD', ''].join('\r\n');
+    `URL:${location.href.replace(/[^/]*$/, '')}`, 'END:VCARD', ''].join('\r\n');
 }
 
 async function save(next, done) {
@@ -207,9 +208,9 @@ async function start() {
     S = await load();
     if (!S.profiles) throw new Error('settings.json is in the old format');
     const f = $('shared'); for (const k of ['name', 'phone', 'phoneDisplay']) f.elements[k].value = S[k];
-    $('setup').open = !cfg()[2];
+    $('app').hidden = false; $('setup').open = false;
     render();
-  } catch (e) { $('status').textContent = 'Could not load settings'; msg(e.message); }
+  } catch (e) { $('app').hidden = true; $('setup').open = true; $('status').textContent = 'Locked'; msg(e.message); }
 }
 start();
 </script>
